@@ -135,20 +135,17 @@ fn kill_process(_pid: u32, _force: bool, _process_name: Option<&str>) -> Result<
 fn main() {
     let args = Args::parse();
 
-    // Validate that either port or pid is provided
     if args.port.is_none() && args.pid.is_none() {
         eprintln!("Error: Either --port or --pid must be specified");
         eprintln!("Use --help for more information");
         std::process::exit(1);
     }
 
-    // Handle direct PID killing
     if let Some(target_pid) = args.pid {
         handle_pid_kill(target_pid, &args);
         return;
     }
 
-    // Handle port-based killing
     if let Some(target_port) = args.port {
         handle_port_kill(target_port, &args);
     }
@@ -175,7 +172,7 @@ fn handle_pid_kill(target_pid: u32, args: &Args) {
         return;
     }
 
-    // Warning for system processes
+   
     if target_pid < 100 {
         println!("⚠️  WARNING: PID {} appears to be a system process!", target_pid);
         if !args.yes && !ask_confirmation("Are you sure you want to kill this process?") {
@@ -201,7 +198,7 @@ fn handle_pid_kill(target_pid: u32, args: &Args) {
 }
 
 fn handle_port_kill(target_port: u16, args: &Args) {
-    // Show warnings for system/common ports
+
     if is_system_port(target_port) {
         println!("⚠️  WARNING: Port {} is a system/privileged port (< 1024)!", target_port);
     }
@@ -254,7 +251,7 @@ fn handle_port_kill(target_port: u16, args: &Args) {
         return;
     }
 
-    // Display found processes
+
     println!("Found {} process(es) on port {}:", processes_to_kill.len(), target_port);
     for (pid, name) in &processes_to_kill {
         let name_display = name.as_deref()
@@ -272,7 +269,7 @@ fn handle_port_kill(target_port: u16, args: &Args) {
         return;
     }
 
-    // Ask for confirmation unless -y flag is set
+
     if !args.yes {
         let signal_type = if args.force { "SIGKILL (force)" } else { "SIGTERM" };
         let message = format!(
@@ -287,7 +284,7 @@ fn handle_port_kill(target_port: u16, args: &Args) {
         }
     }
 
-    // Kill processes
+    
     println!();
     let mut success_count = 0;
     let mut error_count = 0;
@@ -299,7 +296,7 @@ fn handle_port_kill(target_port: u16, args: &Args) {
         }
     }
 
-    // Summary
+   
     println!("\nSummary:");
     println!("  Successfully killed: {}", success_count);
     if error_count > 0 {
